@@ -54,7 +54,7 @@
   nix.settings.max-jobs = lib.mkForce 12;
 
   # Add as trusted user of the Nix store.
-  nix.settings.trusted-users = ["root" "wurthjon"];
+  nix.settings.trusted-users = ["root"];
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   system.stateVersion = "23.11";
