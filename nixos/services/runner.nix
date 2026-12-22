@@ -10,6 +10,18 @@
   binPath =
     lib.makeBinPath ((with pkgs; [git rsync gcc rustup uv]) ++ (with pkgs.rolling; [devenv]))
     + ":/run/current-system/sw/bin";
+  nvidia = config.hardware.nvidia.enabled;
+  driver = "/run/opengl-driver";
+  nvidiaArgs = lib.escapeShellArgs (lib.optionals nvidia (
+    lib.concatMap (device: ["--dev-bind-try" device device]) [
+      "/dev/nvidiactl"
+      "/dev/nvidia0"
+      "/dev/nvidia-uvm"
+      "/dev/nvidia-uvm-tools"
+    ]
+    ++ ["--ro-bind-try" driver driver]
+    ++ ["--setenv" "LD_LIBRARY_PATH" "${driver}/lib"]
+  ));
   sandbox = pkgs.writeShellScript "runner-sandbox" ''
     exec ${pkgs.bubblewrap}/bin/bwrap \
       --unshare-user --unshare-ipc --unshare-uts --unshare-cgroup \
@@ -19,12 +31,13 @@
       --ro-bind /etc/resolv.conf /etc/resolv.conf \
       --proc /proc \
       --dev /dev --tmpfs /tmp \
+      ${nvidiaArgs} \
       --bind ${work} ${work} --chdir ${work} \
       --symlink ${pkgs.coreutils}/bin/env /usr/bin/env \
       --symlink ${pkgs.bash}/bin/sh /bin/sh \
       --symlink ${config.environment.variables.NIX_LD} /lib64/ld-linux-x86-64.so.2 \
       --setenv NIX_LD ${config.environment.variables.NIX_LD} \
-      --setenv NIX_LD_LIBRARY_PATH ${config.environment.variables.NIX_LD_LIBRARY_PATH} \
+      --setenv NIX_LD_LIBRARY_PATH ${config.environment.variables.NIX_LD_LIBRARY_PATH}${lib.optionalString nvidia ":${driver}/lib"} \
       --setenv NIX_REMOTE daemon \
       --setenv NIX_CONFIG "experimental-features = nix-command flakes" \
       --setenv HOME ${work} --setenv CARGO_HOME ${work}/.cargo --setenv RUSTUP_HOME ${work}/.rustup \
