@@ -14,13 +14,15 @@ in {
     home.packages = with llmpkgs;
       [
         claude-code
-        opencode2
         codex
+        antigravity-cli
+        opencode2
       ]
       ++ [pkgs.nodejs pkgs.bun];
 
     home.sessionVariables = {
-       OPENCODE_BIN="${llmpkgs.opencode2}/bin/opencode2";
+      OPENCODE_BIN = "${llmpkgs.opencode2}/bin/opencode2";
     };
+    systemd.user.sessionVariables.OPENCODE_BIN = "${llmpkgs.opencode2}/bin/opencode2";
   };
 }

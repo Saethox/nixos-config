@@ -11,7 +11,7 @@ in {
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
       # Latest stable Python with useful packages.
-      (python3.withPackages (ps: with ps; [ipython numpy scipy polars matplotlib seaborn]))
+      (python3.withPackages (ps: with ps; [ipython numpy scipy polars matplotlib seaborn pdftotext]))
       uv # Dependency management
     ];
   };
